@@ -23,6 +23,45 @@ Projektowanie tej aplikacji jest zadaniem niezwykle delikatnym. Człowiek, co na
  
 ## Realizacja
 
+### Aplikacja _HowAreYou_
+
+_Plugin HowAreYou_ jest naturalną kontynuacją realizowanej w poprzednim semestrze aplikacji _HowAreYou_. 
+Jej cechami są:
+* Minimalizm
+* Zwinny interfejs użytkownika oparty na powiadomieniach
+* Kontrola treści
+* Fotografowanie w tle
+* Transfer danych do zewnętrznej bazy
+Więcej o aplikacji można przeczytać [tutaj](https://github.com/filipbiernat/HowAreYou/wiki).
+
+### Kontynuacja
+
+Rozwiązania wdrożone w aplikacji zostały w części wykorzystane, w części przeprojektowane i ponownie przemyślane, a w części stworzone zupełnie od zera z uwzględnieniem wniosków wysnutych w trakcie realizacji poprzedniego semestru Pracowni Problemowej. Wraz z potrzebą akwizycji dużej ilości różnego rodzaju danych z sensorów urządzenia mobilnego pojawiła się konieczność realizacji tej akwizycji. Zdecydowano się pominąć własną implementację tego mechanizmu wykorzystując szeroki wachlarz możliwości jaki daje jeden z otwartoźródłowych frameworków.
+
+### _AWARE_
+
+Framework [_AWARE_](http://www.awareframework.com/) to zaawansowane narzędzie pozwalające na gromadzenie, współdzielenie i wykorzystywanie szeroko pojętego mobilnego kontekstu. Umożliwia odczyt danych z różnego rodzaju sensorów, filtrację i transfer do zdalnego serwera. Informacje kontekstowe przechowywane są w przejrzystej strukturze bazy banych SQLite. _AWARE_ stanowi skuteczne oprogramowanie pośredniczące (ang. _middleware_) umieszczone architektonicznie pomiędzy fizycznym sensorem a aplikacją użytkownika. Jednak jego głównym atutem jest możliwość realizacji pluginów - czyli rozszerzeń i dodatków tworzonych przez niezależnych twórców bez ingerencji w kod źródłowy klienta ani rdzenia aplikacji. 
+
+### Plugin _AWARE_
+
+Plugin _AWARE_ działa na takiej zasadzie jak sensor - gromadzi dane. Może to jednak robić w sposób bardziej inteligentny niż domyślnie zaimplementowane sensory - wykorzystując dodatkowe informacje z innych sensorów, filtrację informacji, akwizycję danych tylko w konkretnych momentach. Może też łączyć w sobie działanie wielu różnych źródeł informacji. Aby uniknąć nieoczekiwanych sytuacji, należy trzymać się schematu wyznaczonego przez deweloperów _AWARE_:
+* Syncadapter - Usługa odpowiedzialna za synchronizację lokalnej bazy SQLite ze zdalnym serwerem.
+* ContextCard.java - Widok pluginu w aplikacji klienta _AWARE_. Pozwala użytkownikowi obserwować pracę pluginu.
+* Plugin - Klasa zarządzająca pozwoleniami systemu Android oraz wykorzystywanymi sensorami frameworka _AWARE_.
+* ContentProvider - Klasa zarządzająca bazami danych. Umożliwia tworzenie tablic i wypełnianie ich danymi.
+* Settings - Klasa ustawień charakterystycznych dla danego pluginu. Z jej pomocą użytkownik może spersonalizować działanie aplikacji.
+
+Twórcy rdzenia frameworka proponują, by komunikacja pomiędzy poszczególnymi elementami aplikacji odbywała się w formie broadcastu. Realizacja pozostałych pakietów i klas pozostawiona jest w gestii deweloperów.
+
+## Uruchomienie
+
+### Uruchomienie klienta AWARE
+
+### Uruchomienie pluginu
+
+## Podsumowanie i wnioski
+
+# LEGACY
 ### Minimalizm
 Jednym z kluczowych założeń przy tworzeniu aplikacji do gromadzenia danych jest nieinwazyjność. Należy pamiętać, że założeniem programu jest nieustanne działanie w tle. Nie może więc on zużywać dużej ilości zasobów (RAM, CPU), ani także odwracać uwagi użytkownika od jego normalnych czynności. 
 
