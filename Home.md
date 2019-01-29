@@ -46,18 +46,76 @@ Framework [_AWARE_](http://www.awareframework.com/) to zaawansowane narzędzie p
 
 Plugin _AWARE_ działa na takiej zasadzie jak sensor - gromadzi dane. Może to jednak robić w sposób bardziej inteligentny niż domyślnie zaimplementowane sensory - wykorzystując dodatkowe informacje z innych sensorów, filtrację informacji, akwizycję danych tylko w konkretnych momentach. Może też łączyć w sobie działanie wielu różnych źródeł informacji. Aby uniknąć nieoczekiwanych sytuacji, należy trzymać się schematu wyznaczonego przez deweloperów _AWARE_:
 * Syncadapter - Usługa odpowiedzialna za synchronizację lokalnej bazy SQLite ze zdalnym serwerem.
-* ContextCard.java - Widok pluginu w aplikacji klienta _AWARE_. Pozwala użytkownikowi obserwować pracę pluginu.
+* ContextCard - Widok pluginu w aplikacji klienta _AWARE_. Pozwala użytkownikowi obserwować pracę pluginu.
 * Plugin - Klasa zarządzająca pozwoleniami systemu Android oraz wykorzystywanymi sensorami frameworka _AWARE_.
 * ContentProvider - Klasa zarządzająca bazami danych. Umożliwia tworzenie tablic i wypełnianie ich danymi.
 * Settings - Klasa ustawień charakterystycznych dla danego pluginu. Z jej pomocą użytkownik może spersonalizować działanie aplikacji.
 
 Twórcy rdzenia frameworka proponują, by komunikacja pomiędzy poszczególnymi elementami aplikacji odbywała się w formie broadcastu. Realizacja pozostałych pakietów i klas pozostawiona jest w gestii deweloperów.
 
+### Dialog z użytkownikiem
+
+Jednym z najrzetelniejszych źródeł wiedzy o użytkowniku urządzenia mobilnego jest on sam. Dlaczegoby więc nie wykozystać tej wiedzy i nie zapytać go "Jak się czujesz?". Należy tu jednak uważać, aby nie przekroczyć granicy, która jest bardzo cienka. Statystyczny Kowalski niemal natychmiast zrezygnuje z naszego oprogramowania, jeżeli zacznie ono mu się naprzykrzać. Stąd konieczność pytania jedynie w uzasadnionych przypadkach - na przykład kiedy inne źródła danych kontekstowych wskażą, że nastrój właściciela telefonu uległ w ostatnim czasie zmianie. W dalszej części projektu zostanie stworzony zestaw reguł do decydowania, kiedy należy pytać o emocje. Początkowo z wykorzystaniem oprogramowania _HeaRTDroid + HWeD_, następnie z automatycznym odkrywaniem reguł.
+
+### Realizacja dialogu z użytkownikiem
+
+W pluginie zaimplementowano dwa sposoby odpytywania użytkownika o nastrój: oparty o emoji i oparty o kolory. W obecnej realizacji właściciel telefonu komórkowego w ustawieniach aplikacji ma możliwość wyboru żadnego, jednego lub obu sposobów.
+
+W przypadku pytania o emocje zadaniem użytkownika po wyświetleniu ekranu jest kliknięcie odpowiedniej emotikony z napisem. Jeżeli żadna ikona nie zostanie wybrana, ekran zniknie po kilku sekundach.
+
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-emoji.png"> 
+
+Dodatkowo wprowadzono bardziej psychologiczne pytanie - pytanie o kolory. W tym drugim przypadku zadaniem użytkownika po wyświetleniu ekranu jest wybór odpowiedniego koloru. W tym celu zaimplementowano mechanizm wyboru koloru. Jeżeli żaden kolor nie zostanie wybrany, ekran zniknie po kilku sekundach. Jeżeli zostanie wybrany, użytkownik może zatwierdzić wybór przyciskiem, zmienić wybór lub zaczekać - wówczas ekran zniknie i zostanie zapisana ostatnio wybrana odpowiedź.
+
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-color.png"> 
+
+### Wykorzystanie fotografii
+
+W dwudziestym pierwszym wydaniu systemu Android, Google udostępniło deweloperom narzędzie, które pozwala kontrolować dostępne w smartfonie aparaty – _android.hardware.camera2_ API. Zaimplementowany w _pluginie HowAreYou_ pakiet _photo_ jest odpowiedzialny za wszytkie czynności potrzebne do wykonania zdjęcia „w tle”, to znaczy automatycznie, bez konieczności podglądu użytkownika, odpowiednim aparatem. Zdjęcia wykonywane są tylko i wyłącznie wtedy, gdy jest na to zgoda użytkownika. 
+
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-settings.png"> 
+
+Użytkownik może zdecydować, aby powiadomienie przypominało mu o możliwości rejestracji wizerunku.
+
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-background.png"> 
+
+Podobnie jak dialog z użytkownikiem, rozpoznawanie emocji z wykorzystaniem kamery telefonu zostało zrealizowane w pluginie od zera - wykorzystując doświadczenie zdobyte w trakcie tworzenia aplikacji _HowAreYou_ i łącząc je z możliwościami frameworka _AWARE_. Poprawiono wykorzystanie _camera2_ API. Zdjęcia są teraz wyraźne i odpowiednio naświetlone. Fotografie robione są w tle, bez ingerencji w działanie użytkownika. W przypadku niepowodzenia wykrycia emocji proces może być powtórzony zadaną ilość razy w zadanym interwale.
+
+Samo wykrywanie emocji składa się z dwóch etapów. W pierwszym etapie wykorzystywany jest _FaceDetector_ Google. Z jego pomocą plugin sprawdza obecność twarzy w kadrze zdjęciowym i dopiera najlepszą rotację zdjęcia dla dalszego procesowania. W dalszej części plik jest wysyłany do serwera _MS face API_ gdzie następuje rozpoznanie emocji. Informacja zwrotna zostaje zapisana w bazie SQLite.
+
+### Dane kontekstowe
+
+Za gromadzenie pozostałych danych z sensorów odpowiada _AWARE_. W ostatnim czasie rozpoczęto także prace nad filtracją informacji. Chodzi o przejście z etapu gromadzenia surowych danych do etapu wykrywania zdarzeń. Wykorzystano w tym celu dolnoprzepustowy filtr Butterwortha.
+
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-filter.png"> 
+
 ## Uruchomienie
 
-### Uruchomienie klienta AWARE
+### Adaptacja klienta _AWARE_
 
-### Uruchomienie pluginu
+Klient _AWARE_ jest aplikacją w fazie intensywnego rozwoju. W ostatnim czasie twórcom niemal udało się dostosować go do najnowszych wymagań firmy Google dla najnowszej wersji systemu Android Pie i umieścić wersję beta w _Sklepie Play_. Z uwagi na ten intensywny rozwój do kodu źródłowego wkradły się pewne błędy, które nie pozwalają w obecnej formie na wykorzystywanie zewnętrznych pluginów.
+
+Poniżej opisano zmiany w kodzie źródłowym klienta AWARE potrzebne do jego uruchomienia:
+  * [Opis zmian w aplikacji klienta](https://github.com/filipbiernat/HowAreYou_client/blob/master/zmiany_aware_client.diff)
+  * [Opis zmian w pluginie](https://github.com/filipbiernat/HowAreYou_plugin/blob/master/zmiany_aware_plugin.diff)
+  * Koniecznie należy zamienić wszędzie: _com.aware.plugin.template_ na _com.aware.plugin.<nazwa_pluginu>_
+
+Sama identyfikacja powyższych zmian była trudnym procesem i wymagała szczegółowego zapoznania się z kodem źródłowym frameworka.
+
+Aplikację klienta po odpowiednich zmianach umieszczono w [repozytorium](https://github.com/filipbiernat/HowAreYou_plugin). 
+
+### Uruchomienie klienta _AWARE_ 
+
+W celu uruchomienia aplikacji konieczne będzie pobranie pliku [apk](https://github.com/filipbiernat/HowAreYou_client/blob/master/aware-phone/release/aware-phone-release.apk) z repozytorium i przesłanie go na telefon komórkowy. Plik instalatora należy uruchomić w menedżerze plików. Może być konieczne zaakceptowanie opcji systemowej instalowania aplikacji z nieznanych źródeł.
+
+### Uruchomienie pluginu _HowAreYou_ 
+
+W podobny jak powyżej sposób należy uruchomić plik [apk](https://github.com/filipbiernat/HowAreYou_plugin/blob/master/com.aware.plugin.howareyou/release/com.aware.plugin.howareyou-release.apk) zawierający instalator pluginu _HowAreYou_. W menu naszego telefonu nie pojawi się nowa ikona. Plugin uruchamiany jest z wykorzystaniem aplikacji klienta.
+
+## Wyzwania
+* Kolejnym krokiem w rozwoju aplikacji będzie stworzenie zestaw reguł, które pozwolą na decydowanie, kiedy należy pytać użytkownika o emocje. Wykorzystane zostanie oprogramowanie oprogramowania _HeaRTDroid + HWeD_.
+
+* W dalszej perspektywie zadaniem aplikacji będzie samodzielne odkrywanie reguł odpytywania użytkownika oparte o dotychczasowe doświadczenia. Użytkownik dostanie nową możliwość - przycisk "Nie teraz" lub przeciągnięcie ekranu. Taki wybór będzie sygnałem dla pluginu _HowAreYou_, że w tej sytuacji nie należy przeszkadzać użytkownikowi.
 
 ## Podsumowanie i wnioski
 
