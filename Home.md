@@ -32,6 +32,7 @@ Jej cechami są:
 * Kontrola treści
 * Fotografowanie w tle
 * Transfer danych do zewnętrznej bazy
+
 Więcej o aplikacji można przeczytać [tutaj](https://github.com/filipbiernat/HowAreYou/wiki).
 
 ### Kontynuacja
