@@ -64,21 +64,21 @@ W pluginie zaimplementowano dwa sposoby odpytywania użytkownika o nastrój: opa
 
 W przypadku pytania o emocje zadaniem użytkownika po wyświetleniu ekranu jest kliknięcie odpowiedniej emotikony z napisem. Jeżeli żadna ikona nie zostanie wybrana, ekran zniknie po kilku sekundach.
 
-<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-emoji.png"> 
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/utils/doc/screen-emoji.png"> 
 
 Dodatkowo wprowadzono bardziej psychologiczne pytanie - pytanie o kolory. W tym drugim przypadku zadaniem użytkownika po wyświetleniu ekranu jest wybór odpowiedniego koloru. W tym celu zaimplementowano mechanizm wyboru koloru. Jeżeli żaden kolor nie zostanie wybrany, ekran zniknie po kilku sekundach. Jeżeli zostanie wybrany, użytkownik może zatwierdzić wybór przyciskiem, zmienić wybór lub zaczekać - wówczas ekran zniknie i zostanie zapisana ostatnio wybrana odpowiedź.
 
-<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-color.png"> 
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/utils/doc/screen-color.png"> 
 
 ### Wykorzystanie fotografii
 
 W dwudziestym pierwszym wydaniu systemu Android, Google udostępniło deweloperom narzędzie, które pozwala kontrolować dostępne w smartfonie aparaty – _android.hardware.camera2_ API. Zaimplementowany w _pluginie HowAreYou_ pakiet _photo_ jest odpowiedzialny za wszytkie czynności potrzebne do wykonania zdjęcia „w tle”, to znaczy automatycznie, bez konieczności podglądu użytkownika, odpowiednim aparatem. Zdjęcia wykonywane są tylko i wyłącznie wtedy, gdy jest na to zgoda użytkownika. 
 
-<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-settings.png"> 
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/utils/doc/screen-settings.png"> 
 
 Użytkownik może zdecydować, aby powiadomienie przypominało mu o możliwości rejestracji wizerunku.
 
-<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-background.png"> 
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/utils/doc/screen-background.png"> 
 
 Podobnie jak dialog z użytkownikiem, rozpoznawanie emocji z wykorzystaniem kamery telefonu zostało zrealizowane w pluginie od zera - wykorzystując doświadczenie zdobyte w trakcie tworzenia aplikacji _HowAreYou_ i łącząc je z możliwościami frameworka _AWARE_. Poprawiono wykorzystanie _camera2_ API. Zdjęcia są teraz wyraźne i odpowiednio naświetlone. Fotografie robione są w tle, bez ingerencji w działanie użytkownika. W przypadku niepowodzenia wykrycia emocji proces może być powtórzony zadaną ilość razy w zadanym interwale.
 
@@ -88,7 +88,7 @@ Samo wykrywanie emocji składa się z dwóch etapów. W pierwszym etapie wykorzy
 
 Za gromadzenie pozostałych danych z sensorów odpowiada _AWARE_. W ostatnim czasie rozpoczęto także prace nad filtracją informacji. Chodzi o przejście z etapu gromadzenia surowych danych do etapu wykrywania zdarzeń. Wykorzystano w tym celu dolnoprzepustowy filtr Butterwortha.
 
-<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/doc/res/screen-filter.png"> 
+<img width="350" alt="" src="https://github.com/filipbiernat/HowAreYou_plugin/blob/master/utils/doc/screen-filter.png"> 
 
 ## Uruchomienie
 
